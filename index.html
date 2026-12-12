@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#08080A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MoreauPay" />
+  <title>MoreauPay — Gestion de Comptes</title>
+
+  <!-- Icône d'application intégrée directement (Favicon + Écran d'accueil iOS/Android) -->
+  <link id="app-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23F3E5AB'/%3E%3Cstop offset='50%25' stop-color='%23D4AF37'/%3E%3Cstop offset='100%25' stop-color='%23997A15'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='%2308080A'/%3E%3Crect x='22' y='22' width='468' height='468' rx='94' fill='none' stroke='url(%23g)' stroke-width='14'/%3E%3Ctext x='256' y='285' text-anchor='middle' font-family='Georgia, serif' font-weight='bold' font-size='185' fill='url(%23g)' letter-spacing='-6'%3EMP%3C/text%3E%3Ctext x='256' y='375' text-anchor='middle' font-family='sans-serif' font-weight='bold' font-size='34' fill='%23D4AF37' letter-spacing='6'%3EMOREAUPAY%3C/text%3E%3C/svg%3E" />
+  <link id="apple-icon" rel="apple-touch-icon" href="" />
+
+  <style>
+    :root {
+      --bg-obsidian: #08080A;
+      --bg-card: #111115;
+      --bg-elevated: #18181E;
+      --bg-input: #0D0D11;
+      --gold-primary: #D4AF37;
+      --gold-light: #F3E5AB;
+      --gold-dark: #997A15;
+      --border-subtle: rgba(255, 255, 255, 0.1);
+      --border-gold: rgba(212, 175, 55, 0.45);
+      --text-white: #FAFAFA;
+      --text-muted: #9A9AA6;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: #08080A;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(212, 175, 55, 0.08), transparent 40%),
+        radial-gradient(circle at 85% 90%, rgba(212, 175, 55, 0.06), transparent 45%);
+      color: #FAFAFA;
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .serif {
+      font-family: Georgia, 'Times New Roman', serif;
+      letter-spacing: 0.02em;
+    }
+
+    .gold-text {
+      color: #D4AF37;
+      background: linear-gradient(135deg, #F3E5AB 0%, #D4AF37 55%, #997A15 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 32px 24px 64px;
+    }
+
+    .app-logo-header {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      border: 2px solid #D4AF37;
+      background: linear-gradient(145deg, #171612, #08080A);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 25px rgba(212, 175, 55, 0.2);
+      font-family: Georgia, serif;
+      font-weight: 700;
+      font-size: 1.5rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #D4AF37, #B89225);
+      color: #08080A;
+      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.25);
+    }
+
+    .btn-gold:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.03);
+      color: #FAFAFA;
+      border-color: rgba(212, 175, 55, 0.45);
+    }
+
+    .btn-outline:hover {
+      background: rgba(212, 175, 55, 0.14);
+      border-color: #D4AF37;
+    }
+
+    .center-screen {
+      min-height: 82vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    .brand-badge {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.26em;
+      color: #D4AF37;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      padding: 6px 18px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+      background: rgba(212, 175, 55, 0.06);
+    }
+
+    .hero-title {
+      font-size: clamp(2.1rem, 4.5vw, 3.4rem);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .hero-subtitle {
+      color: #9A9AA6;
+      max-width: 560px;
+      margin-bottom: 36px;
+      font-size: 0.98rem;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 22px;
+      width: 100%;
+      max-width: 960px;
+      margin-bottom: 30px;
+    }
+
+    .select-card {
+      background: linear-gradient(145deg, #15151B 0%, #0C0C0F 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 26px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .select-card:hover {
+      transform: translateY(-5px);
+      border-color: #D4AF37;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.7), 0 0 20px rgba(212, 175, 55, 0.12);
+    }
+
+    .card-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .gold-chip {
+      width: 36px;
+      height: 26px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #F3E5AB, #D4AF37, #997A15);
+    }
+
+    .tag-gold {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: #D4AF37;
+    }
+
+    .card-main-title {
+      font-size: 1.55rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #FAFAFA;
+    }
+
+    .card-amount {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-top: 14px;
+    }
+
+    .card-meta {
+      font-size: 0.84rem;
+      color: #9A9AA6;
+      margin-top: 6px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+      margin-bottom: 28px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      margin-bottom: 26px;
+    }
+
+    .panel {
+      background: #111115;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 20px;
+      padding: 24px;
+    }
+
+    .panel-gold {
+      background: linear-gradient(145deg, #171612 0%, #0E0E12 100%);
+      border-color: rgba(212, 175, 55, 0.45);
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #9A9AA6;
+      margin-bottom: 8px;
+    }
+
+    .kpi-value {
+      font-size: 1.95rem;
+      font-weight: 700;
+    }
+
+    .kpi-sub {
+      font-size: 0.82rem;
+      color: #9A9AA6;
+      margin-top: 8px;
+    }
+
+    .progress-bar-bg {
+      height: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 12px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #997A15, #D4AF37, #F3E5AB);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 24px;
+      margin-bottom: 26px;
+    }
+
+    @media (max-width: 900px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .section-title {
+      font-size: 1.4rem;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .form-group.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: 0.8rem;
+      color: #9A9AA6;
+      font-weight: 500;
+    }
+
+    input, select {
+      background: #0D0D11;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #FAFAFA;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: #D4AF37;
+    }
+
+    .stats-toggle {
+      display: flex;
+      gap: 6px;
+      background: #0D0D11;
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .stats-toggle button {
+      background: transparent;
+      border: none;
+      color: #9A9AA6;
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .stats-toggle button.active {
+      background: #D4AF37;
+      color: #08080A;
+    }
+
+    .chart-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 12px 0 18px;
+    }
+
+    .cat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      padding: 9px 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 8px;
+    }
+
+    .cat-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 10px;
+    }
+
+    .tx-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 380px;
+      overflow-y: auto;
+    }
+
+    .tx-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 16px;
+      background: #18181E;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+    }
+
+    .tx-title { font-weight: 600; font-size: 0.95rem; display: block; }
+    .tx-meta { font-size: 0.78rem; color: #9A9AA6; }
+    .tx-right { display: flex; align-items: center; gap: 14px; }
+    .tx-amount { font-weight: 700; font-size: 1rem; }
+    .tx-amount.expense { color: #FAFAFA; }
+    .tx-amount.income { color: #D4AF37; }
+
+    .delete-tx {
+      background: transparent;
+      border: none;
+      color: #9A9AA6;
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 4px 8px;
+    }
+
+    .delete-tx:hover { color: #E05A5A; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: #111115;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      border-radius: 20px;
+      padding: 26px;
+      width: 100%;
+      max-width: 450px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: #9A9AA6;
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #16161C;
+      border: 1px solid #D4AF37;
+      color: #FAFAFA;
+      padding: 13px 20px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      display: none;
+      z-index: 200;
+    }
+
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- ÉTAPE 1 : CHOIX DE LA BANQUE -->
+    <section id="screen-banks" class="center-screen">
+      <div class="app-logo-header"><span class="gold-text">MP</span></div>
+      <span class="brand-badge">MoreauPay • Gestion de Comptes</span>
+      <h1 class="hero-title serif">Choisissez votre <span class="gold-text">Banque</span></h1>
+      <p class="hero-subtitle">Sélectionnez un établissement (Crédit Mutuel, Boursorama...) pour accéder à votre compte courant et à vos livrets.</p>
+
+      <div class="cards-grid" id="banks-grid"></div>
+
+      <button type="button" class="btn btn-outline" id="btn-open-new-bank">+ Ajouter une banque</button>
+    </section>
+
+    <!-- ÉTAPE 2 : CHOIX DU COMPTE DANS LA BANQUE (COURANT / LIVRET) -->
+    <section id="screen-accounts" class="center-screen" style="display: none;">
+      <div style="margin-bottom: 20px;">
+        <button type="button" class="btn btn-outline" id="btn-back-banks">← Retour aux banques</button>
+      </div>
+      <span class="brand-badge" id="selected-bank-badge">Banque</span>
+      <h1 class="hero-title serif">Vos <span class="gold-text">Comptes</span></h1>
+      <p class="hero-subtitle">Choisissez le compte à consulter ou ajoutez un nouveau livret dans cet établissement.</p>
+
+      <div class="cards-grid" id="accounts-grid"></div>
+
+      <button type="button" class="btn btn-outline" id="btn-open-new-account">+ Ajouter un compte (Courant / Livret)</button>
+    </section>
+
+    <!-- ÉTAPE 3 : GESTION DU COMPTE ACTIF -->
+    <section id="screen-dashboard" style="display: none;">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="btn btn-outline" id="btn-back-accounts">← Comptes de la banque</button>
+          <div>
+            <span class="tag-gold" id="dash-bank-name">Banque</span>
+            <h2 class="serif" id="dash-account-name" style="font-size: 1.9rem;">Compte Courant</h2>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-outline" id="btn-open-transfer">⇄ Virement entre comptes / banques</button>
+          <button type="button" class="btn btn-gold" id="btn-credit-monthly">+ Créditer le virement mensuel</button>
+        </div>
+      </header>
+
+      <div class="kpi-grid">
+        <div class="panel panel-gold">
+          <div class="kpi-label">Solde Actuel Disponible</div>
+          <div class="kpi-value gold-text" id="kpi-balance">0,00 €</div>
+          <div class="kpi-sub">Chaque dépense est déduite automatiquement</div>
+        </div>
+
+        <div class="panel">
+          <div class="kpi-label">Virement Mensuel Configuré</div>
+          <div class="kpi-value" id="kpi-monthly">0,00 €</div>
+          <div class="kpi-sub">
+            <a href="#" id="link-edit-monthly" style="color: #D4AF37; text-decoration: none;">Modifier le montant mensuel →</a>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="kpi-label">Dépenses du Compte</div>
+          <div class="kpi-value" id="kpi-spent">0,00 €</div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="budget-progress" style="width: 0%;"></div>
+          </div>
+          <div class="kpi-sub" id="kpi-percent">0% du virement mensuel utilisé</div>
+        </div>
+      </div>
+
+      <div class="main-grid">
+        <div class="panel">
+          <h3 class="section-title serif">Nouvelle <span class="gold-text">Dépense</span></h3>
+          <form id="expense-form">
+            <div class="form-grid">
+              <div class="form-group full">
+                <label for="exp-label">Libellé</label>
+                <input type="text" id="exp-label" placeholder="Ex : Courses, Restaurant, Facture..." required />
+              </div>
+              <div class="form-group">
+                <label for="exp-amount">Montant (€)</label>
+                <input type="number" id="exp-amount" step="0.01" min="0.01" placeholder="0.00" required />
+              </div>
+              <div class="form-group">
+                <label for="exp-category">Catégorie</label>
+                <select id="exp-category" required>
+                  <option value="Alimentation">Alimentation</option>
+                  <option value="Logement">Logement</option>
+                  <option value="Transport">Transport</option>
+                  <option value="Loisirs">Loisirs</option>
+                  <option value="Shopping">Shopping</option>
+                  <option value="Santé">Santé</option>
+                  <option value="Abonnements">Abonnements</option>
+                  <option value="Autres">Autres</option>
+                </select>
+              </div>
+              <div class="form-group full">
+                <label for="exp-date">Date</label>
+                <input type="date" id="exp-date" required />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-gold" style="width: 100%; margin-top: 6px;">
+              Déduire du solde
+            </button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="section-title serif">
+            <span>Statistiques par <span class="gold-text">Catégorie</span></span>
+            <div class="stats-toggle">
+              <button type="button" id="btn-stat-account" class="active">Ce compte</button>
+              <button type="button" id="btn-stat-all">Global</button>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <canvas id="categoryCanvas" width="210" height="210"></canvas>
+          </div>
+
+          <div class="cat-list" id="category-breakdown"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="section-title serif">
+          <span>Historique des <span class="gold-text">Opérations</span></span>
+          <span style="font-size: 0.85rem; color: #9A9AA6; font-family: inherit;" id="tx-count">0 opération</span>
+        </div>
+        <div class="tx-list" id="transactions-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODALE : AJOUTER UNE BANQUE -->
+  <div class="modal-backdrop" id="modal-new-bank">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="serif" style="font-size: 1.5rem;">Nouvelle <span class="gold-text">Banque</span></h3>
+        <button type="button" class="modal-close" data-close="modal-new-bank">×</button>
+      </div>
+      <form id="form-new-bank">
+        <div class="form-group">
+          <label>Nom de la banque</label>
+          <input type="text" id="new-bank-name" placeholder="Ex : Crédit Agricole, BNP, Revolut..." required />
+        </div>
+        <div class="form-group">
+          <label>Virement mensuel sur le Compte Courant (€)</label>
+          <input type="number" id="new-bank-monthly" step="0.01" min="0" value="2000" required />
+        </div>
+        <div class="form-group">
+          <label>Solde initial Compte Courant (€)</label>
+          <input type="number" id="new-bank-balance" step="0.01" value="2000" required />
+        </div>
+        <div class="form-group">
+          <label>Solde initial Compte Livret (€)</label>
+          <input type="number" id="new-bank-livret" step="0.01" value="0" required />
+        </div>
+        <button type="submit" class="btn btn-gold" style="width: 100%; margin-top: 8px;">Créer la banque</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODALE : AJOUTER UN COMPTE DANS LA BANQUE -->
+  <div class="modal-backdrop" id="modal-new-account">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="serif" style="font-size: 1.5rem;">Nouveau <span class="gold-text">Compte</span></h3>
+        <button type="button" class="modal-close" data-close="modal-new-account">×</button>
+      </div>
+      <form id="form-new-account">
+        <div class="form-group">
+          <label>Nom du compte</label>
+          <input type="text" id="new-acc-name" placeholder="Ex : Livret A, LDDS, Compte Joint..." required />
+        </div>
+        <div class="form-group">
+          <label>Virement mensuel (€)</label>
+          <input type="number" id="new-acc-monthly" step="0.01" min="0" value="0" required />
+        </div>
+        <div class="form-group">
+          <label>Solde actuel (€)</label>
+          <input type="number" id="new-acc-balance" step="0.01" value="0" required />
+        </div>
+        <button type="submit" class="btn btn-gold" style="width: 100%; margin-top: 8px;">Ajouter ce compte</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODALE : VIREMENT ENTRE COMPTES / BANQUES -->
+  <div class="modal-backdrop" id="modal-transfer">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="serif" style="font-size: 1.5rem;">Effectuer un <span class="gold-text">Virement</span></h3>
+        <button type="button" class="modal-close" data-close="modal-transfer">×</button>
+      </div>
+      <form id="form-transfer">
+        <div class="form-group">
+          <label>Compte émetteur (débité)</label>
+          <select id="transfer-from" required></select>
+        </div>
+        <div class="form-group">
+          <label>Compte bénéficiaire (crédité)</label>
+          <select id="transfer-to" required></select>
+        </div>
+        <div class="form-group">
+          <label>Montant (€)</label>
+          <input type="number" id="transfer-amount" step="0.01" min="0.01" placeholder="0.00" required />
+        </div>
+        <div class="form-group">
+          <label>Motif (optionnel)</label>
+          <input type="text" id="transfer-note" placeholder="Ex : Épargne Livret, Virement Boursorama..." />
+        </div>
+        <button type="submit" class="btn btn-gold" style="width: 100%; margin-top: 8px;">Valider le virement</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODALE : MODIFIER VIREMENT MENSUEL -->
+  <div class="modal-backdrop" id="modal-edit-monthly">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="serif" style="font-size: 1.5rem;">Virement <span class="gold-text">Mensuel</span></h3>
+        <button type="button" class="modal-close" data-close="modal-edit-monthly">×</button>
+      </div>
+      <form id="form-edit-monthly">
+        <div class="form-group">
+          <label>Nouveau montant du virement mensuel (€)</label>
+          <input type="number" id="edit-monthly-input" step="0.01" min="0" required />
+        </div>
+        <button type="submit" class="btn btn-gold" style="width: 100%; margin-top: 8px;">Enregistrer</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* GÉNÉRATION AUTOMATIQUE DE L'ICÔNE PNG POUR ÉCRAN D'ACCUEIL & MANIFEST PWA */
+    (function setupAppIconAndManifest() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext('2d');
+
+      ctx.fillStyle = '#08080A';
+      ctx.beginPath();
+      ctx.roundRect(0, 0, 512, 512, 110);
+      ctx.fill();
+
+      const grad = ctx.createLinearGradient(0, 0, 512, 512);
+      grad.addColorStop(0, '#F3E5AB');
+      grad.addColorStop(0.5, '#D4AF37');
+      grad.addColorStop(1, '#997A15');
+
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 14;
+      ctx.beginPath();
+      ctx.roundRect(22, 22, 468, 468, 92);
+      ctx.stroke();
+
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(42, 42, 428, 428, 76);
+      ctx.stroke();
+
+      ctx.fillStyle = grad;
+      ctx.font = 'bold 185px Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('MP', 256, 232);
+
+      ctx.fillStyle = '#D4AF37';
+      ctx.font = 'bold 34px sans-serif';
+      ctx.fillText('MOREAUPAY', 256, 368);
+
+      ctx.fillStyle = '#9A9AA6';
+      ctx.font = '18px sans-serif';
+      ctx.fillText('GESTION DE COMPTES', 256, 405);
+
+      const pngDataUrl = c.toDataURL('image/png');
+      document.getElementById('apple-icon').href = pngDataUrl;
+
+      const manifest = {
+        name: 'MoreauPay — Gestion de Comptes',
+        short_name: 'MoreauPay',
+        start_url: '.',
+        display: 'standalone',
+        background_color: '#08080A',
+        theme_color: '#08080A',
+        icons: [{ src: pngDataUrl, sizes: '512x512', type: 'image/png' }]
+      };
+      const linkManifest = document.createElement('link');
+      linkManifest.rel = 'manifest';
+      linkManifest.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(manifest));
+      document.head.appendChild(linkManifest);
+    })();
+
+    const STORAGE_KEY = 'moreaupay_data_v1';
+
+    const CATEGORY_COLORS = {
+      'Alimentation': '#D4AF37',
+      'Logement': '#3B82F6',
+      'Transport': '#10B981',
+      'Loisirs': '#A855F7',
+      'Shopping': '#EC4899',
+      'Santé': '#EF4444',
+      'Abonnements': '#F59E0B',
+      'Virement': '#6366F1',
+      'Autres': '#6B7280'
+    };
+
+    const defaultData = {
+      banks: [
+        {
+          id: 'bank-cm',
+          name: 'Crédit Mutuel',
+          accounts: [
+            {
+              id: 'acc-cm-courant',
+              name: 'Compte Courant',
+              balance: 2450.00,
+              monthly: 2450.00,
+              transactions: [
+                { id: 'tx-1', label: 'Virement salaire mensuel', amount: 2450.00, type: 'income', category: 'Virement', date: new Date().toISOString().slice(0, 10) }
+              ]
+            },
+            {
+              id: 'acc-cm-livret',
+              name: 'Livret Bleu',
+              balance: 5200.00,
+              monthly: 200.00,
+              transactions: []
+            }
+          ]
+        },
+        {
+          id: 'bank-bourso',
+          name: 'Boursorama',
+          accounts: [
+            {
+              id: 'acc-bourso-courant',
+              name: 'Compte Courant',
+              balance: 680.00,
+              monthly: 500.00,
+              transactions: []
+            }
+          ]
+        }
+      ]
+    };
+
+    let state = loadState();
+    let activeBankId = null;
+    let activeAccountId = null;
+    let statsScope = 'account';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(defaultData));
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function formatEuro(val) {
+      return Number(val || 0).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function getActiveBank() {
+      return state.banks.find(b => b.id === activeBankId);
+    }
+
+    function getActiveAccount() {
+      const bank = getActiveBank();
+      return bank ? bank.accounts.find(a => a.id === activeAccountId) : null;
+    }
+
+    function switchScreen(screenId) {
+      ['screen-banks', 'screen-accounts', 'screen-dashboard'].forEach(id => {
+        document.getElementById(id).style.display = (id === screenId) ? (id === 'screen-dashboard' ? 'block' : 'flex') : 'none';
+      });
+    }
+
+    function renderBanks() {
+      const grid = document.getElementById('banks-grid');
+      grid.innerHTML = '';
+
+      state.banks.forEach(bank => {
+        const total = bank.accounts.reduce((sum, a) => sum + Number(a.balance || 0), 0);
+        const card = document.createElement('div');
+        card.className = 'select-card';
+        card.innerHTML = `
+          <div class="card-top-row">
+            <div class="gold-chip"></div>
+            <span class="tag-gold">${bank.accounts.length} compte(s)</span>
+          </div>
+          <div class="card-main-title serif">${bank.name}</div>
+          <div class="card-amount gold-text">${formatEuro(total)}</div>
+          <div class="card-meta">Cliquez pour voir les comptes →</div>
+        `;
+        card.addEventListener('click', () => {
+          activeBankId = bank.id;
+          renderAccounts();
+          switchScreen('screen-accounts');
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    function renderAccounts() {
+      const bank = getActiveBank();
+      if (!bank) return;
+
+      document.getElementById('selected-bank-badge').textContent = bank.name;
+      const grid = document.getElementById('accounts-grid');
+      grid.innerHTML = '';
+
+      bank.accounts.forEach(acc => {
+        const card = document.createElement('div');
+        card.className = 'select-card';
+        card.innerHTML = `
+          <div class="card-top-row">
+            <div class="gold-chip"></div>
+            <span class="tag-gold">Mensuel : ${formatEuro(acc.monthly)}</span>
+          </div>
+          <div class="card-main-title serif">${acc.name}</div>
+          <div class="card-amount gold-text">${formatEuro(acc.balance)}</div>
+          <div class="card-meta">${acc.transactions.length} opération(s) enregistrée(s)</div>
+        `;
+        card.addEventListener('click', () => {
+          activeAccountId = acc.id;
+          document.getElementById('exp-date').value = new Date().toISOString().slice(0, 10);
+          renderDashboard();
+          switchScreen('screen-dashboard');
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    function renderDashboard() {
+      const bank = getActiveBank();
+      const acc = getActiveAccount();
+      if (!bank || !acc) return;
+
+      document.getElementById('dash-bank-name').textContent = bank.name;
+      document.getElementById('dash-account-name').textContent = acc.name;
+      document.getElementById('kpi-balance').textContent = formatEuro(acc.balance);
+      document.getElementById('kpi-monthly').textContent = formatEuro(acc.monthly);
+
+      const expenses = acc.transactions.filter(t => t.type === 'expense');
+      const totalSpent = expenses.reduce((sum, t) => sum + Number(t.amount || 0), 0);
+      document.getElementById('kpi-spent').textContent = formatEuro(totalSpent);
+
+      const pct = acc.monthly > 0 ? Math.min(100, Math.round((totalSpent / acc.monthly) * 100)) : 0;
+      document.getElementById('budget-progress').style.width = pct + '%';
+      document.getElementById('kpi-percent').textContent = `${pct}% du virement mensuel utilisé`;
+
+      renderStats();
+      renderTransactions();
+    }
+
+    function renderStats() {
+      const acc = getActiveAccount();
+      let txs = [];
+
+      if (statsScope === 'account' && acc) {
+        txs = acc.transactions.filter(t => t.type === 'expense');
+      } else {
+        state.banks.forEach(b => b.accounts.forEach(a => {
+          txs.push(...a.transactions.filter(t => t.type === 'expense'));
+        }));
+      }
+
+      const byCat = {};
+      txs.forEach(t => {
+        byCat[t.category] = (byCat[t.category] || 0) + Number(t.amount || 0);
+      });
+
+      const entries = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+      const total = entries.reduce((s, [, v]) => s + v, 0);
+
+      const canvas = document.getElementById('categoryCanvas');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const radius = 84;
+      const innerRadius = 54;
+
+      if (total <= 0) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+        ctx.lineWidth = radius - innerRadius;
+        ctx.stroke();
+
+        ctx.fillStyle = '#9A9AA6';
+        ctx.font = '13px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Aucune dépense', cx, cy + 4);
+      } else {
+        let startAngle = -Math.PI / 2;
+        entries.forEach(([cat, val]) => {
+          const slice = (val / total) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.arc(cx, cy, (radius + innerRadius) / 2, startAngle, startAngle + slice);
+          ctx.strokeStyle = CATEGORY_COLORS[cat] || '#D4AF37';
+          ctx.lineWidth = radius - innerRadius;
+          ctx.stroke();
+          startAngle += slice;
+        });
+
+        ctx.fillStyle = '#FAFAFA';
+        ctx.font = 'bold 14px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(formatEuro(total), cx, cy + 5);
+      }
+
+      const listEl = document.getElementById('category-breakdown');
+      listEl.innerHTML = entries.length === 0
+        ? '<div class="cat-row"><span style="color:#9A9AA6;">Aucune dépense enregistrée</span></div>'
+        : entries.map(([cat, val]) => {
+            const p = Math.round((val / total) * 100);
+            const color = CATEGORY_COLORS[cat] || '#D4AF37';
+            return `
+              <div class="cat-row">
+                <span><span class="cat-dot" style="background:${color};"></span>${cat} (${p}%)</span>
+                <strong>${formatEuro(val)}</strong>
+              </div>
+            `;
+          }).join('');
+    }
+
+    function renderTransactions() {
+      const acc = getActiveAccount();
+      const list = document.getElementById('transactions-list');
+      const countEl = document.getElementById('tx-count');
+
+      const sorted = [...acc.transactions].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      countEl.textContent = `${sorted.length} opération${sorted.length > 1 ? 's' : ''}`;
+
+      if (sorted.length === 0) {
+        list.innerHTML = '<div class="tx-item"><span class="tx-meta">Aucune opération sur ce compte.</span></div>';
+        return;
+      }
+
+      list.innerHTML = sorted.map(tx => {
+        const isInc = tx.type === 'income';
+        return `
+          <div class="tx-item">
+            <div>
+              <span class="tx-title">${tx.label}</span>
+              <span class="tx-meta">${tx.category} • ${tx.date}</span>
+            </div>
+            <div class="tx-right">
+              <span class="tx-amount ${isInc ? 'income' : 'expense'}">
+                ${isInc ? '+' : '-'}${formatEuro(tx.amount)}
+              </span>
+              <button type="button" class="delete-tx" data-id="${tx.id}" title="Supprimer">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      list.querySelectorAll('.delete-tx').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.id;
+          const idx = acc.transactions.findIndex(t => t.id === id);
+          if (idx !== -1) {
+            const tx = acc.transactions[idx];
+            if (tx.type === 'expense') acc.balance += Number(tx.amount);
+            else acc.balance -= Number(tx.amount);
+            acc.transactions.splice(idx, 1);
+            saveState();
+            renderDashboard();
+            showToast('Opération supprimée et solde ajusté');
+          }
+        });
+      });
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', () => closeModal(btn.dataset.close));
+    });
+
+    document.getElementById('btn-back-banks').addEventListener('click', () => {
+      renderBanks();
+      switchScreen('screen-banks');
+    });
+
+    document.getElementById('btn-back-accounts').addEventListener('click', () => {
+      renderAccounts();
+      switchScreen('screen-accounts');
+    });
+
+    document.getElementById('btn-open-new-bank').addEventListener('click', () => openModal('modal-new-bank'));
+    document.getElementById('btn-open-new-account').addEventListener('click', () => openModal('modal-new-account'));
+
+    document.getElementById('form-new-bank').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('new-bank-name').value.trim();
+      const monthly = parseFloat(document.getElementById('new-bank-monthly').value) || 0;
+      const balance = parseFloat(document.getElementById('new-bank-balance').value) || 0;
+      const livret = parseFloat(document.getElementById('new-bank-livret').value) || 0;
+
+      const accounts = [
+        { id: 'acc-' + Date.now() + '-1', name: 'Compte Courant', balance, monthly, transactions: [] }
+      ];
+      if (livret > 0) {
+        accounts.push({ id: 'acc-' + Date.now() + '-2', name: 'Compte Livret', balance: livret, monthly: 0, transactions: [] });
+      }
+
+      state.banks.push({ id: 'bank-' + Date.now(), name, accounts });
+      saveState();
+      renderBanks();
+      closeModal('modal-new-bank');
+      e.target.reset();
+      showToast(`Banque "${name}" ajoutée`);
+    });
+
+    document.getElementById('form-new-account').addEventListener('submit', e => {
+      e.preventDefault();
+      const bank = getActiveBank();
+      if (!bank) return;
+
+      const name = document.getElementById('new-acc-name').value.trim();
+      const monthly = parseFloat(document.getElementById('new-acc-monthly').value) || 0;
+      const balance = parseFloat(document.getElementById('new-acc-balance').value) || 0;
+
+      bank.accounts.push({ id: 'acc-' + Date.now(), name, balance, monthly, transactions: [] });
+      saveState();
+      renderAccounts();
+      closeModal('modal-new-account');
+      e.target.reset();
+      showToast(`Compte "${name}" ajouté`);
+    });
+
+    document.getElementById('expense-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const acc = getActiveAccount();
+      if (!acc) return;
+
+      const label = document.getElementById('exp-label').value.trim();
+      const amount = parseFloat(document.getElementById('exp-amount').value);
+      const category = document.getElementById('exp-category').value;
+      const date = document.getElementById('exp-date').value;
+
+      if (!amount || amount <= 0) return;
+
+      acc.balance -= amount;
+      acc.transactions.push({
+        id: 'tx-' + Date.now(),
+        label,
+        amount,
+        type: 'expense',
+        category,
+        date
+      });
+
+      saveState();
+      renderDashboard();
+      document.getElementById('exp-label').value = '';
+      document.getElementById('exp-amount').value = '';
+      showToast(`Dépense de ${formatEuro(amount)} déduite`);
+    });
+
+    document.getElementById('btn-credit-monthly').addEventListener('click', () => {
+      const acc = getActiveAccount();
+      if (!acc || acc.monthly <= 0) {
+        showToast('Configurez un virement mensuel supérieur à 0 €');
+        return;
+      }
+      acc.balance += Number(acc.monthly);
+      acc.transactions.push({
+        id: 'tx-' + Date.now(),
+        label: 'Virement mensuel programmé',
+        amount: Number(acc.monthly),
+        type: 'income',
+        category: 'Virement',
+        date: new Date().toISOString().slice(0, 10)
+      });
+      saveState();
+      renderDashboard();
+      showToast(`+${formatEuro(acc.monthly)} crédité sur ${acc.name}`);
+    });
+
+    document.getElementById('link-edit-monthly').addEventListener('click', e => {
+      e.preventDefault();
+      const acc = getActiveAccount();
+      if (!acc) return;
+      document.getElementById('edit-monthly-input').value = acc.monthly;
+      openModal('modal-edit-monthly');
+    });
+
+    document.getElementById('form-edit-monthly').addEventListener('submit', e => {
+      e.preventDefault();
+      const acc = getActiveAccount();
+      if (!acc) return;
+      acc.monthly = parseFloat(document.getElementById('edit-monthly-input').value) || 0;
+      saveState();
+      renderDashboard();
+      closeModal('modal-edit-monthly');
+      showToast('Virement mensuel mis à jour');
+    });
+
+    document.getElementById('btn-open-transfer').addEventListener('click', () => {
+      const fromSel = document.getElementById('transfer-from');
+      const toSel = document.getElementById('transfer-to');
+      fromSel.innerHTML = '';
+      toSel.innerHTML = '';
+
+      state.banks.forEach(bank => {
+        bank.accounts.forEach(acc => {
+          const optText = `${bank.name} — ${acc.name} (${formatEuro(acc.balance)})`;
+          const val = `${bank.id}::${acc.id}`;
+          fromSel.add(new Option(optText, val));
+          toSel.add(new Option(optText, val));
+        });
+      });
+
+      if (activeBankId && activeAccountId) {
+        fromSel.value = `${activeBankId}::${activeAccountId}`;
+      }
+      openModal('modal-transfer');
+    });
+
+    document.getElementById('form-transfer').addEventListener('submit', e => {
+      e.preventDefault();
+      const [fromBankId, fromAccId] = document.getElementById('transfer-from').value.split('::');
+      const [toBankId, toAccId] = document.getElementById('transfer-to').value.split('::');
+      const amount = parseFloat(document.getElementById('transfer-amount').value);
+      const note = document.getElementById('transfer-note').value.trim();
+
+      if (fromAccId === toAccId) {
+        showToast('Choisissez deux comptes différents');
+        return;
+      }
+      if (!amount || amount <= 0) return;
+
+      const fromBank = state.banks.find(b => b.id === fromBankId);
+      const fromAcc = fromBank.accounts.find(a => a.id === fromAccId);
+      const toBank = state.banks.find(b => b.id === toBankId);
+      const toAcc = toBank.accounts.find(a => a.id === toAccId);
+
+      const today = new Date().toISOString().slice(0, 10);
+
+      fromAcc.balance -= amount;
+      fromAcc.transactions.push({
+        id: 'tx-' + Date.now() + '-out',
+        label: note || `Virement vers ${toBank.name} (${toAcc.name})`,
+        amount,
+        type: 'expense',
+        category: 'Virement',
+        date: today
+      });
+
+      toAcc.balance += amount;
+      toAcc.transactions.push({
+        id: 'tx-' + Date.now() + '-in',
+        label: note || `Virement de ${fromBank.name} (${fromAcc.name})`,
+        amount,
+        type: 'income',
+        category: 'Virement',
+        date: today
+      });
+
+      saveState();
+      renderDashboard();
+      closeModal('modal-transfer');
+      e.target.reset();
+      showToast(`Virement de ${formatEuro(amount)} effectué`);
+    });
+
+    document.getElementById('btn-stat-account').addEventListener('click', e => {
+      statsScope = 'account';
+      e.target.classList.add('active');
+      document.getElementById('btn-stat-all').classList.remove('active');
+      renderStats();
+    });
+
+    document.getElementById('btn-stat-all').addEventListener('click', e => {
+      statsScope = 'all';
+      e.target.classList.add('active');
+      document.getElementById('btn-stat-account').classList.remove('active');
+      renderStats();
+    });
+
+    renderBanks();
+  </script>
+</body>
+</html>
